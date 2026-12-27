@@ -1,0 +1,18 @@
+{
+  "name": "gemini-desktop-pet",
+  "displayName": "Gemini Desktop Pet (Gemini娘桌宠)",
+  "version": "1.0.0",
+  "logo": "assets/logo.png",
+  "description": "An open-source floating Gemini-chan desktop pet for Antigravity — switch seamlessly between Chibi (小Gemini), Full (大Gemini), and Mini star orb forms, enjoy high-FPS directional running & gravity/antigravity physics, and open a compact quick-chat popover to talk with Antigravity anywhere.",
+  "author": {
+    "name": "MaximilianSiegel",
+    "url": "https://github.com/MaximilianSiegel"
+  },
+  "homepage": "https://github.com/MaximilianSiegel/gemini-desktop-pet",
+  "repository": "https://github.com/MaximilianSiegel/gemini-desktop-pet",
+  "suggestedPrompts": [
+    "Launch or check the status of my Gemini Desktop Pet",
+    "Help me customize my Gemini Desktop Pet sprites or scale",
+    "Show me how to package and publish this Gemini Desktop Pet plugin on GitHub"
+  ]
+}

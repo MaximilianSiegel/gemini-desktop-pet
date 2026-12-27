@@ -1,0 +1,7 @@
+{
+  "display_name": "Gemini Desktop Pet",
+  "description": "Floating Gemini-chan desktop companion (Chibi / Normal / Mini forms) with zero-gravity drag animation and quick Antigravity chat popover.",
+  "command": "./GeminiPet.exe",
+  "args": [],
+  "restart_policy": "on-failure"
+}
