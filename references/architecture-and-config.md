@@ -1,6 +1,6 @@
 # Architecture, Configuration & IPC Reference
 
-This reference documents the internal structure of **Gemini Desktop Pet** (`https://github.com/MaximilianSiegel/gemini-desktop-pet`) so an AI agent can safely configure, debug, rebuild, or adapt the zero-dependency Windows WPF companion engine.
+This reference documents the internal structure of **Gemini Desktop Pet** (bundled in `src/`, `tools/`, `plugin.json`, and `sidecars/gemini-pet/sidecar.json`) so an AI agent can safely configure, debug, rebuild, or adapt the zero-dependency Windows WPF companion engine.
 
 ## 1. Source Code Module Map (`src/`)
 
