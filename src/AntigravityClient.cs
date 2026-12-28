@@ -192,10 +192,16 @@ namespace GeminiDesktopPet
                 if (string.IsNullOrEmpty(lsAddr) || string.IsNullOrEmpty(csrf))
                 {
                     status.State = AntigravityConnectionState.OfflineNoSession;
-                    status.StatusText = status.IsProcessRunning ? "等待反重力插件连接" : "反重力未运行";
+                    status.StatusText = status.IsProcessRunning
+                        ? PetI18n.T("Waiting for Plugin", "等待反重力插件连接")
+                        : PetI18n.T("Offline", "反重力未运行");
                     status.DetailText = status.IsProcessRunning
-                        ? "检测到 Antigravity 已运行，请在 Antigravity 的 Plugins 中启用「Gemini Desktop Pet」以建立连接。"
-                        : "反重力 (Antigravity) 当前未运行，请先启动 Antigravity 并启用本插件后即可对话。";
+                        ? PetI18n.T(
+                            "Antigravity is running. Enable \"Gemini Desktop Pet\" under Antigravity -> Plugins to connect.",
+                            "检测到 Antigravity 已运行，请在 Antigravity 的 Plugins 中启用「Gemini Desktop Pet」以建立连接。")
+                        : PetI18n.T(
+                            "Antigravity is not running. Launch Antigravity and enable this plugin to start chatting.",
+                            "反重力 (Antigravity) 当前未运行，请先启动 Antigravity 并启用本插件后即可对话。");
                     return status;
                 }
 
@@ -206,14 +212,16 @@ namespace GeminiDesktopPet
                     if (json == null)
                     {
                         status.State = AntigravityConnectionState.OfflineUnreachable;
-                        status.StatusText = "反重力未运行";
-                        status.DetailText = "无法连接到本地 Antigravity 服务，请确认反重力正在运行。";
+                        status.StatusText = PetI18n.T("Offline", "反重力未运行");
+                        status.DetailText = PetI18n.T(
+                            "Cannot reach local Antigravity service. Please make sure Antigravity is running.",
+                            "无法连接到本地 Antigravity 服务，请确认反重力正在运行。");
                         return status;
                     }
 
                     status.State = AntigravityConnectionState.OnlineIdle;
-                    status.StatusText = "反重力在线";
-                    status.DetailText = "已连接到本地 Antigravity";
+                    status.StatusText = PetI18n.T("Online", "反重力在线");
+                    status.DetailText = PetI18n.T("Connected to local Antigravity", "已连接到本地 Antigravity");
 
                     if (checkActivity)
                     {
@@ -222,7 +230,7 @@ namespace GeminiDesktopPet
                         {
                             status.State = AntigravityConnectionState.OnlineBusy;
                             status.ActiveSummary = busySummary;
-                            status.StatusText = "反重力工作中";
+                            status.StatusText = PetI18n.T("Working", "反重力工作中");
                             status.DetailText = busySummary;
                         }
                     }
@@ -232,8 +240,10 @@ namespace GeminiDesktopPet
                 catch
                 {
                     status.State = AntigravityConnectionState.OfflineUnreachable;
-                    status.StatusText = "反重力未运行";
-                    status.DetailText = "与本地 Antigravity 的连接已断开，请先启动 Antigravity。";
+                    status.StatusText = PetI18n.T("Offline", "反重力未运行");
+                    status.DetailText = PetI18n.T(
+                        "Disconnected from local Antigravity. Please launch Antigravity first.",
+                        "与本地 Antigravity 的连接已断开，请先启动 Antigravity。");
                     return status;
                 }
             });
@@ -263,7 +273,9 @@ namespace GeminiDesktopPet
                 {
                     result.Success = false;
                     result.IsOfflineError = true;
-                    result.ErrorMessage = "反重力 (Antigravity) 未运行或未通过插件启动，请先打开 Antigravity 并启用本插件。";
+                    result.ErrorMessage = PetI18n.T(
+                        "Antigravity is not running or was not started via the plugin. Please open Antigravity and enable Gemini Desktop Pet.",
+                        "反重力 (Antigravity) 未运行或未通过插件启动，请先打开 Antigravity 并启用本插件。");
                     return result;
                 }
 
@@ -275,7 +287,9 @@ namespace GeminiDesktopPet
                     {
                         result.Success = false;
                         result.IsOfflineError = true;
-                        result.ErrorMessage = "反重力 (Antigravity) 当前未运行，请先启动 Antigravity 后再试。";
+                        result.ErrorMessage = PetI18n.T(
+                            "Antigravity is currently offline. Please launch Antigravity and try again.",
+                            "反重力 (Antigravity) 当前未运行，请先启动 Antigravity 后再试。");
                         return result;
                     }
                 }
@@ -283,7 +297,9 @@ namespace GeminiDesktopPet
                 {
                     result.Success = false;
                     result.IsOfflineError = true;
-                    result.ErrorMessage = "反重力 (Antigravity) 当前未运行，请先启动 Antigravity 后再试。";
+                    result.ErrorMessage = PetI18n.T(
+                        "Antigravity is currently offline. Please launch Antigravity and try again.",
+                        "反重力 (Antigravity) 当前未运行，请先启动 Antigravity 后再试。");
                     return result;
                 }
 
@@ -295,7 +311,7 @@ namespace GeminiDesktopPet
                 if (!string.IsNullOrEmpty(convId) && !string.IsNullOrEmpty(agentApi) && File.Exists(agentApi))
                 {
                     previousStepIndex = GetLatestTranscriptStepIndex(appData, convId);
-                    if (onProgress != null) onProgress("正在发送给反重力...");
+                    if (onProgress != null) onProgress(PetI18n.T("Sending to Antigravity...", "正在发送给反重力..."));
                     if (TrySendViaAgentApi(agentApi, lsAddr, csrf, convId, prompt, model))
                     {
                         sentViaExisting = true;
@@ -305,7 +321,7 @@ namespace GeminiDesktopPet
                 // Otherwise create a fresh conversation via ConversationService/CreateConversation
                 if (!sentViaExisting)
                 {
-                    if (onProgress != null) onProgress("正在唤醒反重力对话...");
+                    if (onProgress != null) onProgress(PetI18n.T("Starting Antigravity chat...", "正在唤醒反重力对话..."));
                     previousStepIndex = -1;
                     JavaScriptSerializer ser = new JavaScriptSerializer();
                     Dictionary<string, object> payload = new Dictionary<string, object>();
@@ -328,7 +344,7 @@ namespace GeminiDesktopPet
                     {
                         result.Success = false;
                         result.IsOfflineError = true;
-                        result.ErrorMessage = "连接反重力失败：" + ex.Message;
+                        result.ErrorMessage = PetI18n.T("Failed to connect to Antigravity: ", "连接反重力失败：") + ex.Message;
                         return result;
                     }
 
@@ -336,14 +352,16 @@ namespace GeminiDesktopPet
                     if (string.IsNullOrEmpty(convId))
                     {
                         result.Success = false;
-                        result.ErrorMessage = "创建反重力对话失败，请检查 Antigravity 登录状态。";
+                        result.ErrorMessage = PetI18n.T(
+                            "Failed to create an Antigravity conversation. Please check your Antigravity sign-in status.",
+                            "创建反重力对话失败，请检查 Antigravity 登录状态。");
                         return result;
                     }
                     CurrentConversationId = convId;
                 }
 
                 // Poll GetConversation + transcript until the agent finishes this turn
-                if (onProgress != null) onProgress("Gemini 娘正在思考中...");
+                if (onProgress != null) onProgress(PetI18n.T("Gemini-chan is thinking...", "Gemini 娘正在思考中..."));
                 DateTime deadline = DateTime.UtcNow.AddSeconds(120);
                 bool sawRunning = false;
                 string latestReply = "";
@@ -387,7 +405,9 @@ namespace GeminiDesktopPet
                     {
                         result.Success = false;
                         result.IsOfflineError = true;
-                        result.ErrorMessage = "反重力在回答过程中已断开连接。";
+                        result.ErrorMessage = PetI18n.T(
+                            "Antigravity disconnected while generating a reply.",
+                            "反重力在回答过程中已断开连接。");
                         return result;
                     }
                 }
@@ -406,7 +426,9 @@ namespace GeminiDesktopPet
                 else
                 {
                     result.Success = true;
-                    result.Reply = "已发送至反重力对话（任务仍在后台运行或已完成，可在 Antigravity 主窗口查看完整详情 ✨）。";
+                    result.Reply = PetI18n.T(
+                        "Sent to Antigravity (the task is still running or completed — check the main Antigravity window for full details ✨).",
+                        "已发送至反重力对话（任务仍在后台运行或已完成，可在 Antigravity 主窗口查看完整详情 ✨）。");
                 }
                 return result;
             });
@@ -557,7 +579,7 @@ namespace GeminiDesktopPet
                         {
                             title = state["summary"].ToString();
                         }
-                        if (string.IsNullOrEmpty(title)) title = "正在处理任务...";
+                        if (string.IsNullOrEmpty(title)) title = PetI18n.T("Working on task...", "正在处理任务...");
                         if (title.Length > 26) title = title.Substring(0, 26) + "...";
                         return title;
                     }

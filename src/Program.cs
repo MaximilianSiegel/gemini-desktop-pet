@@ -37,6 +37,7 @@ namespace GeminiDesktopPet
 
                     AntigravityClient client = new AntigravityClient();
                     PetConfig config = PetConfig.Load();
+                    PetI18n.SetLanguage(config.Language);
 
                     Application app = new Application();
                     app.ShutdownMode = ShutdownMode.OnExplicitShutdown;

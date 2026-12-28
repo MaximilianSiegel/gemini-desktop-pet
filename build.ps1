@@ -23,6 +23,7 @@ $OutExe = Join-Path $OutDir 'GeminiPet.exe'
 
 $Sources = @(
     (Join-Path $Root 'src\Program.cs'),
+    (Join-Path $Root 'src\PetI18n.cs'),
     (Join-Path $Root 'src\PetConfig.cs'),
     (Join-Path $Root 'src\WindowSurfaceTracker.cs'),
     (Join-Path $Root 'src\AntigravityClient.cs'),

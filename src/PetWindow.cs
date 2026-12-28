@@ -160,7 +160,7 @@ namespace GeminiDesktopPet
         private HwndSource _hwndSource;
         private bool _isClosing;
 
-        private static readonly string[] DragRunLines = new string[]
+        private static readonly string[] DragRunLinesZh = new string[]
         {
             "冲呀！星光全速奔跑 ✦",
             "等等我，跑起来啦~",
@@ -168,12 +168,37 @@ namespace GeminiDesktopPet
             "跟上鼠标的速度啦 ✦"
         };
 
-        private static readonly string[] DragKickLines = new string[]
+        private static readonly string[] DragRunLinesEn = new string[]
+        {
+            "Starlight sprint, full speed! ✦",
+            "Wait for me, I'm running~",
+            "Whoosh — zero-G dash!",
+            "Keeping up with your cursor! ✦"
+        };
+
+        private static readonly string[] DragKickLinesZh = new string[]
         {
             "哇！轻点拎呀~ ✦",
             "脚脚悬空啦~",
             "失重漂浮中~"
         };
+
+        private static readonly string[] DragKickLinesEn = new string[]
+        {
+            "Whoa, easy there! ✦",
+            "My feet are dangling~",
+            "Floating in zero-G~"
+        };
+
+        private static string[] GetDragRunLines()
+        {
+            return PetI18n.IsZh ? DragRunLinesZh : DragRunLinesEn;
+        }
+
+        private static string[] GetDragKickLines()
+        {
+            return PetI18n.IsZh ? DragKickLinesZh : DragKickLinesEn;
+        }
 
         public PetWindow(AntigravityClient client, PetConfig config)
         {
@@ -199,6 +224,10 @@ namespace GeminiDesktopPet
             _chatWindow.GravityToggleRequested += delegate
             {
                 ToggleGravityMode();
+            };
+            _chatWindow.LanguageToggleRequested += delegate
+            {
+                SetLanguage(PetI18n.IsZh ? "en" : "zh");
             };
             _chatWindow.ThinkingStateChanged += delegate(bool thinking)
             {
@@ -439,11 +468,11 @@ namespace GeminiDesktopPet
 
             StackPanel sp = new StackPanel { Orientation = Orientation.Horizontal };
 
-            _hoverGravityBtn = MakeMiniHoverButton("⬇ 重力", Color.FromRgb(58, 118, 212), delegate
+            _hoverGravityBtn = MakeMiniHoverButton(PetI18n.T("⬇ Gravity", "⬇ 重力"), Color.FromRgb(58, 118, 212), delegate
             {
                 ToggleGravityMode();
             });
-            _hoverFormBtn = MakeMiniHoverButton("大/小", Color.FromRgb(78, 72, 138), delegate
+            _hoverFormBtn = MakeMiniHoverButton(PetI18n.T("Form", "大/小"), Color.FromRgb(78, 72, 138), delegate
             {
                 PetForm next = _currentForm == PetForm.Chibi ? PetForm.Normal : PetForm.Chibi;
                 SwitchForm(next, true);
@@ -507,7 +536,7 @@ namespace GeminiDesktopPet
                 Top = ClampToWorkAreaY(Top - 22.0);
                 SavePosition();
                 SpawnSparkleBurst(12);
-                ShowToast("🪐 反重力悬浮开启（不受重力）✦", 2.6);
+                ShowToast(PetI18n.T("🪐 Antigravity Float ON (Zero-G) ✦", "🪐 反重力悬浮开启（不受重力）✦"), 2.6);
             }
             else
             {
@@ -515,7 +544,7 @@ namespace GeminiDesktopPet
                 _velY = 40.0;
                 _standingHwnd = IntPtr.Zero;
                 _surfaceTracker.RefreshIfNeeded(this, true);
-                ShowToast("⬇ 重力模式开启（可落脚窗口/桌面）", 2.6);
+                ShowToast(PetI18n.T("⬇ Gravity Mode ON (lands on windows & taskbar)", "⬇ 重力模式开启（可落脚窗口/桌面）"), 2.6);
             }
             UpdateVisualAction(false);
         }
@@ -526,15 +555,33 @@ namespace GeminiDesktopPet
             {
                 if (_config.EnableGravity)
                 {
-                    _hoverGravityBtn.Content = "⬇ 重力";
+                    _hoverGravityBtn.Content = PetI18n.T("⬇ Gravity", "⬇ 重力");
                     _hoverGravityBtn.Background = new SolidColorBrush(Color.FromRgb(58, 118, 212));
-                    _hoverGravityBtn.ToolTip = "当前：受重力影响（可站在窗口/桌面底端）— 点击切换悬浮";
+                    _hoverGravityBtn.ToolTip = PetI18n.T(
+                        "Gravity Mode (lands on windows & taskbar) — Click to float",
+                        "当前：受重力影响（可站在窗口/桌面底端）— 点击切换悬浮");
                 }
                 else
                 {
-                    _hoverGravityBtn.Content = "🪐 悬浮";
+                    _hoverGravityBtn.Content = PetI18n.T("🪐 Float", "🪐 悬浮");
                     _hoverGravityBtn.Background = new SolidColorBrush(Color.FromRgb(142, 92, 246));
-                    _hoverGravityBtn.ToolTip = "当前：反重力悬浮（不受重力）— 点击恢复重力";
+                    _hoverGravityBtn.ToolTip = PetI18n.T(
+                        "Antigravity Float (Zero-G) — Click to restore gravity",
+                        "当前：反重力悬浮（不受重力）— 点击恢复重力");
+                }
+            }
+            if (_hoverFormBtn != null)
+            {
+                _hoverFormBtn.Content = PetI18n.T("Form", "大/小");
+                _hoverFormBtn.ToolTip = PetI18n.T("Toggle Chibi / Full form", "切换 小Gemini / 大Gemini 形态");
+            }
+            if (_hoverBar != null && Width > 0)
+            {
+                _hoverBar.Measure(new Size(Width, 40));
+                double barW = _hoverBar.DesiredSize.Width;
+                if (barW > 40)
+                {
+                    Canvas.SetLeft(_hoverBar, Math.Max(4, (Width - barW) * 0.5));
                 }
             }
             if (_chatWindow != null)
@@ -599,7 +646,7 @@ namespace GeminiDesktopPet
             catch { }
 
             CheckAntigravityStatusNow(false);
-            ShowToast("高帧率动画已就绪！拖着我左右跑试试吧 ✦", 3.4);
+            ShowToast(PetI18n.T("High-FPS animations ready! Drag me left or right to run ✦", "高帧率动画已就绪！拖着我左右跑试试吧 ✦"), 3.4);
         }
 
         private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -619,7 +666,7 @@ namespace GeminiDesktopPet
             Dispatcher.BeginInvoke(new Action(delegate
             {
                 _client.UpdateConnection(lsAddress, csrfToken, appDataDir, agentApiExe);
-                ShowToast("已连接到反重力 Antigravity ✦", 3.0);
+                ShowToast(PetI18n.T("Connected to Antigravity ✦", "已连接到反重力 Antigravity ✦"), 3.0);
                 SpawnSparkleBurst(10);
                 CheckAntigravityStatusNow(true);
             }));
@@ -650,7 +697,7 @@ namespace GeminiDesktopPet
                 {
                     if (prevState == AntigravityConnectionState.OnlineBusy && !_isChatThinking)
                     {
-                        ShowToast("反重力任务完成啦 ✦", 2.8);
+                        ShowToast(PetI18n.T("Antigravity finished its task! ✦", "反重力任务完成啦 ✦"), 2.8);
                         SpawnSparkleBurst(8);
                     }
                     _activityPillText = "";
@@ -662,7 +709,7 @@ namespace GeminiDesktopPet
                 _activityPillText = "";
                 if (notifyOnOffline)
                 {
-                    ShowToast("反重力未运行哦~", 2.6);
+                    ShowToast(PetI18n.T("Antigravity is offline~", "反重力未运行哦~"), 2.6);
                 }
             }
 
@@ -836,9 +883,9 @@ namespace GeminiDesktopPet
             {
                 _morphScale = 0.52;
                 SpawnSparkleBurst(14);
-                string label = newForm == PetForm.Chibi ? "变身：小Gemini (Q版) ✦"
-                             : newForm == PetForm.Normal ? "变身：大Gemini (正常版) ✦"
-                             : "切换：迷你星标模式 ✦";
+                string label = newForm == PetForm.Chibi ? PetI18n.T("Form: Chibi Gemini ✦", "变身：小Gemini (Q版) ✦")
+                             : newForm == PetForm.Normal ? PetI18n.T("Form: Full Gemini ✦", "变身：大Gemini (正常版) ✦")
+                             : PetI18n.T("Form: Mini Star Orb ✦", "切换：迷你星标模式 ✦");
                 ShowToast(label, 2.2);
             }
         }
@@ -1010,11 +1057,13 @@ namespace GeminiDesktopPet
                 {
                     _facingDir = totalDx < 0 ? -1 : 1;
                     _runHoldTimer = 0.25;
-                    ShowToast(DragRunLines[_rng.Next(DragRunLines.Length)], 1.5);
+                    string[] lines = GetDragRunLines();
+                    ShowToast(lines[_rng.Next(lines.Length)], 1.5);
                 }
                 else
                 {
-                    ShowToast(DragKickLines[_rng.Next(DragKickLines.Length)], 1.5);
+                    string[] lines = GetDragKickLines();
+                    ShowToast(lines[_rng.Next(lines.Length)], 1.5);
                 }
                 UpdateVisualAction(true);
             }
@@ -1141,7 +1190,7 @@ namespace GeminiDesktopPet
                 Left = ClampToWorkAreaX(oldCenterX - Width * 0.5);
                 Top = ClampToWorkAreaY(oldBottomY - Height);
                 SavePosition();
-                ShowToast(string.Format("缩放：{0}%", (int)Math.Round(_config.Scale * 100)), 1.0);
+                ShowToast(PetI18n.Tf("Scale: {0}%", "缩放：{0}%", (int)Math.Round(_config.Scale * 100)), 1.0);
             }
         }
 
@@ -1172,32 +1221,39 @@ namespace GeminiDesktopPet
         {
             ContextMenu menu = new ContextMenu();
 
-            menu.Items.Add(MakeMenuItem("💬 打开快捷对话 (Alt+G)", false, delegate { ToggleChatWindow(); }));
+            menu.Items.Add(MakeMenuItem(PetI18n.T("💬 Quick Chat (Alt+G)", "💬 打开快捷对话 (Alt+G)"), false, delegate { ToggleChatWindow(); }));
             menu.Items.Add(new Separator());
 
-            menu.Items.Add(MakeMenuItem("✦ 小Gemini (Q版)", _currentForm == PetForm.Chibi, delegate { SwitchForm(PetForm.Chibi, true); }));
-            menu.Items.Add(MakeMenuItem("✦ 大Gemini (正常版)", _currentForm == PetForm.Normal, delegate { SwitchForm(PetForm.Normal, true); }));
-            menu.Items.Add(MakeMenuItem("✦ 迷你星标 (Mini)", _currentForm == PetForm.Mini, delegate { SwitchForm(PetForm.Mini, true); }));
+            menu.Items.Add(MakeMenuItem(PetI18n.T("✦ Chibi Gemini", "✦ 小Gemini (Q版)"), _currentForm == PetForm.Chibi, delegate { SwitchForm(PetForm.Chibi, true); }));
+            menu.Items.Add(MakeMenuItem(PetI18n.T("✦ Full Gemini", "✦ 大Gemini (正常版)"), _currentForm == PetForm.Normal, delegate { SwitchForm(PetForm.Normal, true); }));
+            menu.Items.Add(MakeMenuItem(PetI18n.T("✦ Mini Star Orb", "✦ 迷你星标 (Mini)"), _currentForm == PetForm.Mini, delegate { SwitchForm(PetForm.Mini, true); }));
             menu.Items.Add(new Separator());
 
-            MenuItem fpsMenu = new MenuItem { Header = "⚡ 动画帧率" };
-            fpsMenu.Items.Add(MakeMenuItem("经典 Dot 风格 (12 FPS)", _config.AnimationFps <= 14, delegate { SetAnimationFps(12); }));
-            fpsMenu.Items.Add(MakeMenuItem("高帧率流畅 (24 FPS · 推荐)", _config.AnimationFps > 14 && _config.AnimationFps <= 28, delegate { SetAnimationFps(24); }));
-            fpsMenu.Items.Add(MakeMenuItem("极速丝滑 (36 FPS)", _config.AnimationFps > 28, delegate { SetAnimationFps(36); }));
+            MenuItem fpsMenu = new MenuItem { Header = PetI18n.T("⚡ Animation FPS", "⚡ 动画帧率") };
+            fpsMenu.Items.Add(MakeMenuItem(PetI18n.T("Classic Dot Style (12 FPS)", "经典 Dot 风格 (12 FPS)"), _config.AnimationFps <= 14, delegate { SetAnimationFps(12); }));
+            fpsMenu.Items.Add(MakeMenuItem(PetI18n.T("Smooth High-FPS (24 FPS · Recommended)", "高帧率流畅 (24 FPS · 推荐)"), _config.AnimationFps > 14 && _config.AnimationFps <= 28, delegate { SetAnimationFps(24); }));
+            fpsMenu.Items.Add(MakeMenuItem(PetI18n.T("Ultra Smooth (36 FPS)", "极速丝滑 (36 FPS)"), _config.AnimationFps > 28, delegate { SetAnimationFps(36); }));
             menu.Items.Add(fpsMenu);
 
-            MenuItem sizeMenu = new MenuItem { Header = "📐 调整大小" };
-            sizeMenu.Items.Add(MakeMenuItem("小号 (80%)", Math.Abs(_config.Scale - 0.8) < 0.05, delegate { SetScalePreset(0.8); }));
-            sizeMenu.Items.Add(MakeMenuItem("标准 (100%)", Math.Abs(_config.Scale - 1.0) < 0.05, delegate { SetScalePreset(1.0); }));
-            sizeMenu.Items.Add(MakeMenuItem("大号 (125%)", Math.Abs(_config.Scale - 1.25) < 0.05, delegate { SetScalePreset(1.25); }));
+            MenuItem sizeMenu = new MenuItem { Header = PetI18n.T("📐 Scale", "📐 调整大小") };
+            sizeMenu.Items.Add(MakeMenuItem(PetI18n.T("Small (80%)", "小号 (80%)"), Math.Abs(_config.Scale - 0.8) < 0.05, delegate { SetScalePreset(0.8); }));
+            sizeMenu.Items.Add(MakeMenuItem(PetI18n.T("Standard (100%)", "标准 (100%)"), Math.Abs(_config.Scale - 1.0) < 0.05, delegate { SetScalePreset(1.0); }));
+            sizeMenu.Items.Add(MakeMenuItem(PetI18n.T("Large (125%)", "大号 (125%)"), Math.Abs(_config.Scale - 1.25) < 0.05, delegate { SetScalePreset(1.25); }));
             menu.Items.Add(sizeMenu);
 
-            menu.Items.Add(MakeMenuItem("🪐 反重力悬浮模式（不受重力）", !_config.EnableGravity, delegate
+            string langSetting = PetI18n.NormalizeSetting(_config.Language);
+            MenuItem langMenu = new MenuItem { Header = PetI18n.T("🌐 Language / 语言", "🌐 语言 / Language") };
+            langMenu.Items.Add(MakeMenuItem(PetI18n.T("Auto (System)", "跟随系统 (Auto)"), langSetting == "auto", delegate { SetLanguage("auto"); }));
+            langMenu.Items.Add(MakeMenuItem("English", langSetting == "en", delegate { SetLanguage("en"); }));
+            langMenu.Items.Add(MakeMenuItem("简体中文", langSetting == "zh", delegate { SetLanguage("zh"); }));
+            menu.Items.Add(langMenu);
+
+            menu.Items.Add(MakeMenuItem(PetI18n.T("🪐 Antigravity Float Mode (Zero-G)", "🪐 反重力悬浮模式（不受重力）"), !_config.EnableGravity, delegate
             {
                 ToggleGravityMode();
             }));
 
-            menu.Items.Add(MakeMenuItem("🐾 自主散步漫游", _config.EnableAutoPatrol, delegate
+            menu.Items.Add(MakeMenuItem(PetI18n.T("🐾 Autonomous Strolling", "🐾 自主散步漫游"), _config.EnableAutoPatrol, delegate
             {
                 _config.EnableAutoPatrol = !_config.EnableAutoPatrol;
                 if (!_config.EnableAutoPatrol) _isPatrolling = false;
@@ -1205,22 +1261,22 @@ namespace GeminiDesktopPet
                 UpdateVisualAction(false);
             }));
 
-            menu.Items.Add(MakeMenuItem("📌 窗口置顶", _config.AlwaysOnTop, delegate
+            menu.Items.Add(MakeMenuItem(PetI18n.T("📌 Always on Top", "📌 窗口置顶"), _config.AlwaysOnTop, delegate
             {
                 _config.AlwaysOnTop = !_config.AlwaysOnTop;
                 Topmost = _config.AlwaysOnTop;
                 _config.Save();
             }));
 
-            menu.Items.Add(MakeMenuItem("✨ 星光粒子特效", _config.EnableParticles, delegate
+            menu.Items.Add(MakeMenuItem(PetI18n.T("✨ Sparkle Particles", "✨ 星光粒子特效"), _config.EnableParticles, delegate
             {
                 _config.EnableParticles = !_config.EnableParticles;
                 _config.Save();
             }));
 
-            menu.Items.Add(MakeMenuItem("🔄 重新检测反重力连接", false, delegate { CheckAntigravityStatusNow(true); }));
-            menu.Items.Add(MakeMenuItem("🚀 启动 Antigravity", false, delegate { _client.TryLaunchAntigravity(); }));
-            menu.Items.Add(MakeMenuItem("🎯 重置桌宠位置", false, delegate
+            menu.Items.Add(MakeMenuItem(PetI18n.T("🔄 Reconnect Antigravity", "🔄 重新检测反重力连接"), false, delegate { CheckAntigravityStatusNow(true); }));
+            menu.Items.Add(MakeMenuItem(PetI18n.T("🚀 Launch Antigravity", "🚀 启动 Antigravity"), false, delegate { _client.TryLaunchAntigravity(); }));
+            menu.Items.Add(MakeMenuItem(PetI18n.T("🎯 Reset Position", "🎯 重置桌宠位置"), false, delegate
             {
                 _isPatrolling = false;
                 Rect work = SystemParameters.WorkArea;
@@ -1229,10 +1285,27 @@ namespace GeminiDesktopPet
                 SavePosition();
             }));
             menu.Items.Add(new Separator());
-            menu.Items.Add(MakeMenuItem("隐藏到托盘", false, delegate { _chatWindow.HideSmooth(); Hide(); }));
-            menu.Items.Add(MakeMenuItem("退出 Gemini 桌宠", false, delegate { ExitApplication(); }));
+            menu.Items.Add(MakeMenuItem(PetI18n.T("Hide to Tray", "隐藏到托盘"), false, delegate { _chatWindow.HideSmooth(); Hide(); }));
+            menu.Items.Add(MakeMenuItem(PetI18n.T("Exit Gemini Pet", "退出 Gemini 桌宠"), false, delegate { ExitApplication(); }));
 
             return menu;
+        }
+
+        private void SetLanguage(string languageSetting)
+        {
+            _config.Language = PetI18n.NormalizeSetting(languageSetting);
+            _config.Save();
+            PetI18n.SetLanguage(_config.Language);
+
+            UpdateGravityUi();
+            RebuildTrayMenu();
+            if (_chatWindow != null)
+            {
+                _chatWindow.RefreshLanguage();
+            }
+            CheckAntigravityStatusNow(false);
+
+            ShowToast(PetI18n.T("Language switched to English ✦", "界面已切换为简体中文 ✦"), 2.2);
         }
 
         private static MenuItem MakeMenuItem(string header, bool isChecked, Action onClick)
@@ -1246,7 +1319,7 @@ namespace GeminiDesktopPet
         {
             _config.AnimationFps = fps;
             _config.Save();
-            ShowToast(string.Format("动画帧率已切换为 {0} FPS ✦", fps), 2.0);
+            ShowToast(PetI18n.Tf("Animation FPS set to {0} FPS ✦", "动画帧率已切换为 {0} FPS ✦", fps), 2.0);
         }
 
         private void SetScalePreset(double scale)
@@ -1752,23 +1825,10 @@ namespace GeminiDesktopPet
         private void SetupTrayIcon()
         {
             _trayIcon = new WinForms.NotifyIcon();
-            _trayIcon.Text = "Gemini 娘桌宠 · Antigravity";
             _trayIcon.Icon = LoadTrayIcon();
             _trayIcon.Visible = true;
+            RebuildTrayMenu();
 
-            WinForms.ContextMenuStrip menu = new WinForms.ContextMenuStrip();
-            menu.Items.Add("显示/置前 Gemini 娘", null, delegate { Show(); Activate(); });
-            menu.Items.Add("打开快捷对话 (Alt+G)", null, delegate { Show(); Activate(); ToggleChatWindow(); });
-            menu.Items.Add(new WinForms.ToolStripSeparator());
-            menu.Items.Add("切换到 小Gemini (Q版)", null, delegate { Show(); SwitchForm(PetForm.Chibi, true); });
-            menu.Items.Add("切换到 大Gemini (正常版)", null, delegate { Show(); SwitchForm(PetForm.Normal, true); });
-            menu.Items.Add("切换到 迷你星标 (Mini)", null, delegate { Show(); SwitchForm(PetForm.Mini, true); });
-            menu.Items.Add(new WinForms.ToolStripSeparator());
-            menu.Items.Add("切换 重力 / 反重力悬浮", null, delegate { Show(); ToggleGravityMode(); });
-            menu.Items.Add("重新检测反重力连接", null, delegate { CheckAntigravityStatusNow(true); });
-            menu.Items.Add("退出", null, delegate { ExitApplication(); });
-
-            _trayIcon.ContextMenuStrip = menu;
             _trayIcon.MouseClick += delegate(object s, WinForms.MouseEventArgs args)
             {
                 if (args.Button == WinForms.MouseButtons.Left)
@@ -1781,6 +1841,38 @@ namespace GeminiDesktopPet
                     }));
                 }
             };
+        }
+
+        private void RebuildTrayMenu()
+        {
+            if (_trayIcon == null) return;
+            _trayIcon.Text = PetI18n.T("Gemini Desktop Pet · Antigravity", "Gemini 娘桌宠 · Antigravity");
+
+            WinForms.ContextMenuStrip oldMenu = _trayIcon.ContextMenuStrip;
+            WinForms.ContextMenuStrip menu = new WinForms.ContextMenuStrip();
+            menu.Items.Add(PetI18n.T("Show / Bring to Front", "显示/置前 Gemini 娘"), null, delegate { Show(); Activate(); });
+            menu.Items.Add(PetI18n.T("Quick Chat (Alt+G)", "打开快捷对话 (Alt+G)"), null, delegate { Show(); Activate(); ToggleChatWindow(); });
+            menu.Items.Add(new WinForms.ToolStripSeparator());
+            menu.Items.Add(PetI18n.T("Switch to Chibi Gemini", "切换到 小Gemini (Q版)"), null, delegate { Show(); SwitchForm(PetForm.Chibi, true); });
+            menu.Items.Add(PetI18n.T("Switch to Full Gemini", "切换到 大Gemini (正常版)"), null, delegate { Show(); SwitchForm(PetForm.Normal, true); });
+            menu.Items.Add(PetI18n.T("Switch to Mini Star Orb", "切换到 迷你星标 (Mini)"), null, delegate { Show(); SwitchForm(PetForm.Mini, true); });
+            menu.Items.Add(new WinForms.ToolStripSeparator());
+            menu.Items.Add(PetI18n.T("Toggle Gravity / Float", "切换 重力 / 反重力悬浮"), null, delegate { Show(); ToggleGravityMode(); });
+
+            WinForms.ToolStripMenuItem langMenu = new WinForms.ToolStripMenuItem(PetI18n.T("Language / 语言", "语言 / Language"));
+            langMenu.DropDownItems.Add(PetI18n.T("Auto (System)", "跟随系统 (Auto)"), null, delegate { Dispatcher.BeginInvoke(new Action(delegate { SetLanguage("auto"); })); });
+            langMenu.DropDownItems.Add("English", null, delegate { Dispatcher.BeginInvoke(new Action(delegate { SetLanguage("en"); })); });
+            langMenu.DropDownItems.Add("简体中文", null, delegate { Dispatcher.BeginInvoke(new Action(delegate { SetLanguage("zh"); })); });
+            menu.Items.Add(langMenu);
+
+            menu.Items.Add(PetI18n.T("Reconnect Antigravity", "重新检测反重力连接"), null, delegate { CheckAntigravityStatusNow(true); });
+            menu.Items.Add(PetI18n.T("Exit", "退出"), null, delegate { ExitApplication(); });
+
+            _trayIcon.ContextMenuStrip = menu;
+            if (oldMenu != null)
+            {
+                try { oldMenu.Dispose(); } catch { }
+            }
         }
 
         private System.Drawing.Icon LoadTrayIcon()

@@ -27,9 +27,14 @@ namespace GeminiDesktopPet
         private Button _btnNormal;
         private Button _btnMini;
         private Button _btnGravity;
+        private Button _btnLang;
+        private Button _btnNewChat;
+        private Button _btnClose;
 
         private Border _offlineBanner;
         private TextBlock _offlineText;
+        private Button _btnLaunch;
+        private Button _btnRetry;
 
         private ScrollViewer _chatScroll;
         private StackPanel _chatStack;
@@ -46,6 +51,7 @@ namespace GeminiDesktopPet
 
         public event Action<PetForm> FormSwitchRequested;
         public event Action GravityToggleRequested;
+        public event Action LanguageToggleRequested;
         public event Action<bool> ThinkingStateChanged;
         public event Action ReconnectRequested;
 
@@ -60,7 +66,7 @@ namespace GeminiDesktopPet
             ResizeMode = ResizeMode.NoResize;
             ShowInTaskbar = false;
             Topmost = true;
-            Width = 344;
+            Width = 376;
             SizeToContent = SizeToContent.Height;
             MaxHeight = 460;
 
@@ -112,11 +118,11 @@ namespace GeminiDesktopPet
             };
             _statusLabel = new TextBlock
             {
-                Text = "Gemini 娘 · 检测中...",
+                Text = PetI18n.T("Gemini-chan · Checking...", "Gemini 娘 · 检测中..."),
                 Foreground = new SolidColorBrush(Color.FromRgb(234, 232, 255)),
                 FontSize = 12,
                 FontWeight = FontWeights.SemiBold,
-                FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI"),
+                FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI"),
                 VerticalAlignment = VerticalAlignment.Center
             };
             statusPanel.Children.Add(_statusDot);
@@ -124,22 +130,24 @@ namespace GeminiDesktopPet
             Grid.SetColumn(statusPanel, 0);
             header.Children.Add(statusPanel);
 
-            // Right side controls: Form pills + New Chat + Close
+            // Right side controls: Form pills + Gravity + Lang + New Chat + Close
             StackPanel rightControls = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
 
-            _btnChibi = CreatePillButton("小", "切换到小Gemini (Q版)", delegate { RequestForm(PetForm.Chibi); });
-            _btnNormal = CreatePillButton("大", "切换到大Gemini (正常版)", delegate { RequestForm(PetForm.Normal); });
-            _btnMini = CreatePillButton("✦", "切换到迷你星标 (Mini)", delegate { RequestForm(PetForm.Mini); });
+            _btnChibi = CreatePillButton(PetI18n.T("S", "小"), PetI18n.T("Switch to Chibi Gemini", "切换到小Gemini (Q版)"), delegate { RequestForm(PetForm.Chibi); });
+            _btnNormal = CreatePillButton(PetI18n.T("L", "大"), PetI18n.T("Switch to Full Gemini", "切换到大Gemini (正常版)"), delegate { RequestForm(PetForm.Normal); });
+            _btnMini = CreatePillButton("✦", PetI18n.T("Switch to Mini Star Orb", "切换到迷你星标 (Mini)"), delegate { RequestForm(PetForm.Mini); });
 
             _btnGravity = new Button
             {
-                Content = "重力",
-                ToolTip = "点击切换：重力落脚（站在桌面/窗口上方）↔ 反重力悬浮（不受重力）",
+                Content = PetI18n.T("⬇ Gravity", "⬇ 重力"),
+                ToolTip = PetI18n.T(
+                    "Click to toggle: Gravity (stand on windows/taskbar) ↔ Antigravity Float",
+                    "点击切换：重力落脚（站在桌面/窗口上方）↔ 反重力悬浮（不受重力）"),
                 Height = 20,
                 Padding = new Thickness(6, 0, 6, 0),
                 Margin = new Thickness(5, 0, 0, 0),
                 FontSize = 10.5,
-                FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI"),
+                FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI"),
                 Foreground = Brushes.White,
                 Background = new SolidColorBrush(Color.FromRgb(64, 120, 214)),
                 BorderThickness = new Thickness(0),
@@ -151,16 +159,37 @@ namespace GeminiDesktopPet
                 if (GravityToggleRequested != null) GravityToggleRequested();
             };
 
-            Button btnNewChat = CreateIconButton("+", "开启新对话", delegate { StartNewChat(); });
-            btnNewChat.Margin = new Thickness(4, 0, 2, 0);
-            Button btnClose = CreateIconButton("×", "收起对话框 (Esc)", delegate { HideSmooth(); });
+            _btnLang = new Button
+            {
+                Content = PetI18n.IsZh ? "EN" : "中",
+                ToolTip = PetI18n.T("Switch UI language to Chinese (简体中文)", "切换界面语言为英文 (English)"),
+                Height = 20,
+                Padding = new Thickness(5, 0, 5, 0),
+                Margin = new Thickness(4, 0, 0, 0),
+                FontSize = 10,
+                FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI"),
+                Foreground = new SolidColorBrush(Color.FromRgb(210, 204, 255)),
+                Background = new SolidColorBrush(Color.FromArgb(65, 134, 116, 240)),
+                BorderThickness = new Thickness(0),
+                Cursor = Cursors.Hand
+            };
+            _btnLang.Template = CreateRoundedButtonTemplate(6);
+            _btnLang.Click += delegate
+            {
+                if (LanguageToggleRequested != null) LanguageToggleRequested();
+            };
+
+            _btnNewChat = CreateIconButton("+", PetI18n.T("Start new chat", "开启新对话"), delegate { StartNewChat(); });
+            _btnNewChat.Margin = new Thickness(4, 0, 2, 0);
+            _btnClose = CreateIconButton("×", PetI18n.T("Hide chat (Esc)", "收起对话框 (Esc)"), delegate { HideSmooth(); });
 
             rightControls.Children.Add(_btnChibi);
             rightControls.Children.Add(_btnNormal);
             rightControls.Children.Add(_btnMini);
             rightControls.Children.Add(_btnGravity);
-            rightControls.Children.Add(btnNewChat);
-            rightControls.Children.Add(btnClose);
+            rightControls.Children.Add(_btnLang);
+            rightControls.Children.Add(_btnNewChat);
+            rightControls.Children.Add(_btnClose);
             Grid.SetColumn(rightControls, 1);
             header.Children.Add(rightControls);
 
@@ -179,35 +208,41 @@ namespace GeminiDesktopPet
             StackPanel offlineStack = new StackPanel();
             _offlineText = new TextBlock
             {
-                Text = "反重力 (Antigravity) 当前未运行，请先启动反重力后即可对话。",
+                Text = PetI18n.T(
+                    "Antigravity is not running. Launch Antigravity to start chatting.",
+                    "反重力 (Antigravity) 当前未运行，请先启动反重力后即可对话。"),
                 Foreground = new SolidColorBrush(Color.FromRgb(255, 224, 166)),
                 FontSize = 11.5,
                 TextWrapping = TextWrapping.Wrap,
-                FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI"),
+                FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI"),
                 Margin = new Thickness(0, 0, 0, 6)
             };
             offlineStack.Children.Add(_offlineText);
 
             StackPanel offlineBtns = new StackPanel { Orientation = Orientation.Horizontal };
-            Button btnLaunch = CreateActionButton("启动 Antigravity", Color.FromRgb(118, 94, 240), delegate
+            _btnLaunch = CreateActionButton(PetI18n.T("Launch Antigravity", "启动 Antigravity"), Color.FromRgb(118, 94, 240), delegate
             {
                 bool ok = _client.TryLaunchAntigravity();
                 if (ok)
                 {
-                    _offlineText.Text = "正在启动 Antigravity，启动完成后桌宠会自动连线 ✨";
+                    _offlineText.Text = PetI18n.T(
+                        "Launching Antigravity — Gemini-chan will connect automatically once ready ✨",
+                        "正在启动 Antigravity，启动完成后桌宠会自动连线 ✨");
                 }
                 else
                 {
-                    _offlineText.Text = "未找到默认安装路径，请手动打开 Antigravity 应用。";
+                    _offlineText.Text = PetI18n.T(
+                        "Default install path not found. Please launch Antigravity manually.",
+                        "未找到默认安装路径，请手动打开 Antigravity 应用。");
                 }
             });
-            Button btnRetry = CreateActionButton("重新检测", Color.FromRgb(56, 58, 92), delegate
+            _btnRetry = CreateActionButton(PetI18n.T("Reconnect", "重新检测"), Color.FromRgb(56, 58, 92), delegate
             {
                 if (ReconnectRequested != null) ReconnectRequested();
             });
-            btnRetry.Margin = new Thickness(6, 0, 0, 0);
-            offlineBtns.Children.Add(btnLaunch);
-            offlineBtns.Children.Add(btnRetry);
+            _btnRetry.Margin = new Thickness(6, 0, 0, 0);
+            offlineBtns.Children.Add(_btnLaunch);
+            offlineBtns.Children.Add(_btnRetry);
             offlineStack.Children.Add(offlineBtns);
             _offlineBanner.Child = offlineStack;
             mainStack.Children.Add(_offlineBanner);
@@ -233,10 +268,10 @@ namespace GeminiDesktopPet
             _thinkingRow.Visibility = Visibility.Collapsed;
             _thinkingLabel = new TextBlock
             {
-                Text = "✦ Gemini 娘正在思考中...",
+                Text = PetI18n.T("✦ Gemini-chan is thinking...", "✦ Gemini 娘正在思考中..."),
                 Foreground = new SolidColorBrush(Color.FromRgb(206, 194, 255)),
                 FontSize = 11.5,
-                FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI")
+                FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI")
             };
             _thinkingRow.Child = _thinkingLabel;
             mainStack.Children.Add(_thinkingRow);
@@ -254,10 +289,10 @@ namespace GeminiDesktopPet
             Grid textGrid = new Grid();
             _placeholderText = new TextBlock
             {
-                Text = "和反重力说点什么... (Enter 发送)",
+                Text = PetI18n.T("Ask Antigravity anything... (Enter to send)", "和反重力说点什么... (Enter 发送)"),
                 Foreground = new SolidColorBrush(Color.FromArgb(130, 194, 190, 232)),
                 FontSize = 12.5,
-                FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI"),
+                FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI"),
                 IsHitTestVisible = false,
                 Margin = new Thickness(4, 2, 4, 2)
             };
@@ -268,7 +303,7 @@ namespace GeminiDesktopPet
                 Foreground = new SolidColorBrush(Color.FromRgb(245, 244, 255)),
                 CaretBrush = new SolidColorBrush(Color.FromRgb(196, 165, 255)),
                 FontSize = 12.5,
-                FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI"),
+                FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI"),
                 AcceptsReturn = true,
                 TextWrapping = TextWrapping.Wrap,
                 MaxHeight = 76,
@@ -298,11 +333,11 @@ namespace GeminiDesktopPet
                 Foreground = new SolidColorBrush(Color.FromRgb(206, 198, 255)),
                 BorderThickness = new Thickness(0),
                 FontSize = 11,
-                FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI"),
+                FontFamily = new FontFamily("Segoe UI, Microsoft YaHei UI"),
                 Padding = new Thickness(8, 3, 8, 3),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 Cursor = Cursors.Hand,
-                ToolTip = "点击切换模型 (Flash / Pro / Flash Lite)"
+                ToolTip = PetI18n.T("Click to switch model (Flash / Pro / Flash Lite)", "点击切换模型 (Flash / Pro / Flash Lite)")
             };
             _modelButton.Template = CreateRoundedButtonTemplate(8);
             _modelButton.Click += delegate { CycleModel(); };
@@ -311,7 +346,7 @@ namespace GeminiDesktopPet
 
             _sendButton = new Button
             {
-                Content = "发送 ✦",
+                Content = PetI18n.T("Send ✦", "发送 ✦"),
                 Background = new LinearGradientBrush(
                     Color.FromRgb(124, 98, 250),
                     Color.FromRgb(186, 118, 255),
@@ -440,15 +475,59 @@ namespace GeminiDesktopPet
             if (_btnGravity == null) return;
             if (enableGravity)
             {
-                _btnGravity.Content = "⬇ 重力";
+                _btnGravity.Content = PetI18n.T("⬇ Gravity", "⬇ 重力");
                 _btnGravity.Background = new SolidColorBrush(Color.FromRgb(58, 118, 212));
-                _btnGravity.ToolTip = "当前：重力模式（可站在桌面底端或窗口上方）— 点击切换为反重力悬浮";
+                _btnGravity.ToolTip = PetI18n.T(
+                    "Gravity Mode (stands on windows/taskbar) — Click for Antigravity Float",
+                    "当前：重力模式（可站在桌面底端或窗口上方）— 点击切换为反重力悬浮");
             }
             else
             {
-                _btnGravity.Content = "🪐 悬浮";
+                _btnGravity.Content = PetI18n.T("🪐 Float", "🪐 悬浮");
                 _btnGravity.Background = new SolidColorBrush(Color.FromRgb(142, 92, 246));
-                _btnGravity.ToolTip = "当前：反重力悬浮模式（不受重力自由漂浮）— 点击恢复重力";
+                _btnGravity.ToolTip = PetI18n.T(
+                    "Antigravity Float Mode (zero-G) — Click to restore Gravity",
+                    "当前：反重力悬浮模式（不受重力自由漂浮）— 点击恢复重力");
+            }
+        }
+
+        public void RefreshLanguage()
+        {
+            if (_btnChibi != null)
+            {
+                _btnChibi.Content = PetI18n.T("S", "小");
+                _btnChibi.ToolTip = PetI18n.T("Switch to Chibi Gemini", "切换到小Gemini (Q版)");
+            }
+            if (_btnNormal != null)
+            {
+                _btnNormal.Content = PetI18n.T("L", "大");
+                _btnNormal.ToolTip = PetI18n.T("Switch to Full Gemini", "切换到大Gemini (正常版)");
+            }
+            if (_btnMini != null)
+            {
+                _btnMini.ToolTip = PetI18n.T("Switch to Mini Star Orb", "切换到迷你星标 (Mini)");
+            }
+            if (_btnLang != null)
+            {
+                _btnLang.Content = PetI18n.IsZh ? "EN" : "中";
+                _btnLang.ToolTip = PetI18n.T("Switch UI language to Chinese (简体中文)", "切换界面语言为英文 (English)");
+            }
+            if (_btnNewChat != null) _btnNewChat.ToolTip = PetI18n.T("Start new chat", "开启新对话");
+            if (_btnClose != null) _btnClose.ToolTip = PetI18n.T("Hide chat (Esc)", "收起对话框 (Esc)");
+            if (_btnLaunch != null) _btnLaunch.Content = PetI18n.T("Launch Antigravity", "启动 Antigravity");
+            if (_btnRetry != null) _btnRetry.Content = PetI18n.T("Reconnect", "重新检测");
+            if (_modelButton != null) _modelButton.ToolTip = PetI18n.T("Click to switch model (Flash / Pro / Flash Lite)", "点击切换模型 (Flash / Pro / Flash Lite)");
+            if (_sendButton != null) _sendButton.Content = PetI18n.T("Send ✦", "发送 ✦");
+            if (_thinkingLabel != null && !_isSending) _thinkingLabel.Text = PetI18n.T("✦ Gemini-chan is thinking...", "✦ Gemini 娘正在思考中...");
+            UpdateGravityButton(_config.EnableGravity);
+            if (_lastStatus != null)
+            {
+                UpdateAntigravityStatus(_lastStatus);
+            }
+            else if (_statusLabel != null)
+            {
+                _statusLabel.Text = PetI18n.T("Gemini-chan · Checking...", "Gemini 娘 · 检测中...");
+                if (_placeholderText != null) _placeholderText.Text = PetI18n.T("Ask Antigravity anything... (Enter to send)", "和反重力说点什么... (Enter 发送)");
             }
         }
 
@@ -466,18 +545,18 @@ namespace GeminiDesktopPet
                     ? new SolidColorBrush(Color.FromRgb(186, 134, 255))
                     : new SolidColorBrush(Color.FromRgb(74, 222, 128));
                 _statusLabel.Text = status.State == AntigravityConnectionState.OnlineBusy
-                    ? "Gemini 娘 · " + status.StatusText
-                    : "Gemini 娘 · 反重力在线";
+                    ? PetI18n.T("Gemini-chan · ", "Gemini 娘 · ") + status.StatusText
+                    : PetI18n.T("Gemini-chan · Online", "Gemini 娘 · 反重力在线");
                 _offlineBanner.Visibility = Visibility.Collapsed;
-                _placeholderText.Text = "和反重力说点什么... (Enter 发送)";
+                _placeholderText.Text = PetI18n.T("Ask Antigravity anything... (Enter to send)", "和反重力说点什么... (Enter 发送)");
             }
             else
             {
                 _statusDot.Fill = new SolidColorBrush(Color.FromRgb(251, 191, 36));
-                _statusLabel.Text = "Gemini 娘 · " + status.StatusText;
+                _statusLabel.Text = PetI18n.T("Gemini-chan · ", "Gemini 娘 · ") + status.StatusText;
                 _offlineText.Text = status.DetailText;
                 _offlineBanner.Visibility = Visibility.Visible;
-                _placeholderText.Text = "反重力未运行，启动后即可对话...";
+                _placeholderText.Text = PetI18n.T("Antigravity is offline. Launch to chat...", "反重力未运行，启动后即可对话...");
             }
         }
 
@@ -605,7 +684,9 @@ namespace GeminiDesktopPet
                 _lastStatus.State != AntigravityConnectionState.OnlineBusy)
             {
                 _offlineBanner.Visibility = Visibility.Visible;
-                AppendMessage(false, "反重力当前未运行哦～请先启动 Antigravity 并启用「Gemini Desktop Pet」插件，再和我对话吧 ✨", true);
+                AppendMessage(false, PetI18n.T(
+                    "Antigravity is offline right now — please launch Antigravity and enable the \"Gemini Desktop Pet\" plugin first ✨",
+                    "反重力当前未运行哦～请先启动 Antigravity 并启用「Gemini Desktop Pet」插件，再和我对话吧 ✨"), true);
                 return;
             }
 
@@ -614,7 +695,7 @@ namespace GeminiDesktopPet
 
             _isSending = true;
             _sendButton.IsEnabled = false;
-            _thinkingLabel.Text = "✦ 正在发送给反重力...";
+            _thinkingLabel.Text = PetI18n.T("✦ Sending to Antigravity...", "✦ 正在发送给反重力...");
             _thinkingRow.Visibility = Visibility.Visible;
             if (ThinkingStateChanged != null) ThinkingStateChanged(true);
 
@@ -639,14 +720,14 @@ namespace GeminiDesktopPet
                         _offlineText.Text = result.ErrorMessage;
                         _offlineBanner.Visibility = Visibility.Visible;
                         _statusDot.Fill = new SolidColorBrush(Color.FromRgb(251, 191, 36));
-                        _statusLabel.Text = "Gemini 娘 · 反重力未运行";
+                        _statusLabel.Text = PetI18n.T("Gemini-chan · Offline", "Gemini 娘 · 反重力未运行");
                     }
                     AppendMessage(false, result.ErrorMessage, true);
                 }
             }
             catch (Exception ex)
             {
-                AppendMessage(false, "发送出错：" + ex.Message, true);
+                AppendMessage(false, PetI18n.T("Send error: ", "发送出错：") + ex.Message, true);
             }
             finally
             {
@@ -705,7 +786,7 @@ namespace GeminiDesktopPet
             {
                 Button copyBtn = new Button
                 {
-                    Content = "复制",
+                    Content = PetI18n.T("Copy", "复制"),
                     Background = Brushes.Transparent,
                     Foreground = new SolidColorBrush(Color.FromArgb(160, 196, 186, 255)),
                     BorderThickness = new Thickness(0),
@@ -721,7 +802,7 @@ namespace GeminiDesktopPet
                     try
                     {
                         Clipboard.SetText(captured);
-                        copyBtn.Content = "已复制 ✓";
+                        copyBtn.Content = PetI18n.T("Copied ✓", "已复制 ✓");
                     }
                     catch { }
                 };

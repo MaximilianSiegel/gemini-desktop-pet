@@ -26,6 +26,7 @@ namespace GeminiDesktopPet
         public int AnimationFps { get; set; }
         public string Model { get; set; }
         public string LastConversationId { get; set; }
+        public string Language { get; set; }
 
         public PetConfig()
         {
@@ -41,6 +42,7 @@ namespace GeminiDesktopPet
             AnimationFps = 24;
             Model = "flash";
             LastConversationId = "";
+            Language = "auto";
         }
 
         public PetForm GetPetForm()
@@ -87,6 +89,7 @@ namespace GeminiDesktopPet
                         if (cfg.Scale < 0.6 || cfg.Scale > 1.8) cfg.Scale = 1.0;
                         if (cfg.AnimationFps < 8 || cfg.AnimationFps > 60) cfg.AnimationFps = 24;
                         if (string.IsNullOrEmpty(cfg.Model)) cfg.Model = "flash";
+                        cfg.Language = PetI18n.NormalizeSetting(cfg.Language);
                         return cfg;
                     }
                 }

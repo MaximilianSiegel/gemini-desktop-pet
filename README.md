@@ -26,6 +26,9 @@ An open-source, lightweight, zero-dependency floating **Gemini-chan** desktop co
   - Automatically monitors Antigravity: when Antigravity is busy running a task, Gemini-chan enters her **Thinking** animation and shows a compact live activity pill above her head.
   - When Antigravity is **not running**, she switches to her **Sleeping / Standby** pose and displays a clear offline notice inside the chat popover with a one-click **Launch Antigravity** button.
   - Single-instance Named Pipe handoff: if you launch the pet standalone while Antigravity is closed and later start Antigravity, the plugin sidecar automatically wakes up and connects your running pet without creating duplicates!
+- **Built-in English & Chinese Bilingual UI (`Auto` / `EN` / `中文`)**
+  - Automatically detects your Windows display language on launch (English on non-Chinese Windows, Simplified Chinese on Chinese Windows).
+  - Switch live at any time without restarting via the **`EN` / `中`** button in the quick-chat header, or via **Right Click / System Tray → Language / 语言**.
 - **Zero External Dependencies**
   - Built in pure C# WPF (.NET Framework 4.8) — compiles with Windows' built-in `csc.exe` in ~1 second. No Node.js, Electron, or Python runtime required!
 
@@ -92,7 +95,9 @@ gemini-desktop-pet/
 │   └── sprites/                    # Transparent PNG animation sprites
 ├── src/                            # Clean C# WPF source code
 │   ├── Program.cs                  # Single-instance mutex & Named Pipe IPC
+│   ├── PetI18n.cs                  # Zero-dependency English / Chinese i18n
 │   ├── PetConfig.cs                # Persistent user preferences
+│   ├── WindowSurfaceTracker.cs     # Win32 window-top & taskbar surface tracker
 │   ├── AntigravityClient.cs        # ConversationService + agentapi bridge
 │   ├── PetWindow.cs                # 60fps physics, drag animation, tray, hotkey
 │   └── ChatBubbleWindow.cs         # Floating glassmorphic quick-chat popover
